@@ -1,12 +1,12 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: tgiintiz_postgres
+    container_name: global_postgres
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${DB_USER:-postgres}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
-      POSTGRES_DB: ${DB_NAME:-tgiintiz_db}
+      POSTGRES_DB: ${DB_NAME:-global_db}
     ports:
       - "${DB_PORT:-5432}:5432"
     volumes:
@@ -19,7 +19,7 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: tgiintiz_redis
+    container_name: global_redis
     restart: unless-stopped
     ports:
       - "6379:6379"
@@ -35,7 +35,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: tgiintiz_api
+    container_name: global_api
     restart: unless-stopped
     env_file:
       - .env

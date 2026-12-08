@@ -24,7 +24,8 @@ RUN adduser -D -g '' appuser \
     && mkdir -p /app/uploads \
     && chown -R appuser:appuser /app
 
-COPY --from=builder /app/api /app/api
+COPY --from=builder --chown=appuser:appuser --chmod=755 /app/api /app/api
+
 
 USER appuser
 
