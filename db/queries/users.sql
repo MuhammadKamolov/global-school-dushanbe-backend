@@ -49,16 +49,16 @@ SELECT
     created_at,
     updated_at
 FROM users
-ORDER BY created_at DESC
+ORDER BY created_at DESC, id DESC
 LIMIT $1 OFFSET $2;
 
 -- name: UpdateUserVerification :one
 UPDATE users
-SET 
+SET
     is_verified = $2,
     updated_at = NOW()
 WHERE id = $1
-RETURNING 
+RETURNING
     id,
     email,
     full_name,
@@ -70,11 +70,11 @@ RETURNING
 
 -- name: UpdateUserRole :one
 UPDATE users
-SET 
+SET
     role = $2,
     updated_at = NOW()
 WHERE id = $1
-RETURNING 
+RETURNING
     id,
     email,
     full_name,

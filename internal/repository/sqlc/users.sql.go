@@ -149,7 +149,7 @@ SELECT
     created_at,
     updated_at
 FROM users
-ORDER BY created_at DESC
+ORDER BY created_at DESC, id DESC
 LIMIT $1 OFFSET $2
 `
 
@@ -200,11 +200,11 @@ func (q *Queries) ListUsers(ctx context.Context, arg ListUsersParams) ([]ListUse
 
 const updateUserRole = `-- name: UpdateUserRole :one
 UPDATE users
-SET 
+SET
     role = $2,
     updated_at = NOW()
 WHERE id = $1
-RETURNING 
+RETURNING
     id,
     email,
     full_name,
@@ -249,11 +249,11 @@ func (q *Queries) UpdateUserRole(ctx context.Context, arg UpdateUserRoleParams) 
 
 const updateUserVerification = `-- name: UpdateUserVerification :one
 UPDATE users
-SET 
+SET
     is_verified = $2,
     updated_at = NOW()
 WHERE id = $1
-RETURNING 
+RETURNING
     id,
     email,
     full_name,

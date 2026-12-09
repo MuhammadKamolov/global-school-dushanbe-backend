@@ -156,7 +156,7 @@ func (q *Queries) ListInquiries(ctx context.Context, arg ListInquiriesParams) ([
 const updateInquiryStatus = `-- name: UpdateInquiryStatus :one
 UPDATE inquiries
 SET
-    status     = $1,
+    status = $1,
     admin_note = COALESCE($2, admin_note),
     updated_at = NOW()
 WHERE id = $3
