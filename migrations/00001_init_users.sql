@@ -12,4 +12,4 @@ CREATE TABLE users(
 );
 
 -- +goose Down
-DROP TABLE IF NOT EXISTS users;
+DROP TABLE IF EXISTS users;

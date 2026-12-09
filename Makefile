@@ -12,7 +12,7 @@ DB_URL := postgres://$(DB_USER):$(DB_PASSWORD)@localhost:$(DB_PORT)/$(DB_NAME)?s
 MIGRATION_DIR := migrations
 
 .PHONY: run build test sqlc clean \
-        migrate-up migrate-down migrate-status \
+        migrate-up migrate-down migrate-status migrate-down-to \
         infra-up infra-down infra-reset \
         docker-app docker-up docker-down docker-logs docker-ps \
         dev
@@ -44,6 +44,9 @@ migrate-down:
 
 migrate-status:
 	goose -dir $(MIGRATION_DIR) postgres "$(DB_URL)" status
+
+migrate-down-to:
+	goose -dir $(MIGRATION_DIR) postgres "$(DB_URL)" down-to $(VERSION)
 
 # === Инфраструктура в Docker (только БД и Redis для локальной разработки) ===
 
