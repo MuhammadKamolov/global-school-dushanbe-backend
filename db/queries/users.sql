@@ -7,6 +7,7 @@ RETURNING
     full_name,
     grade,
     role,
+    is_verified,
     created_at,
     updated_at;
 
@@ -20,7 +21,7 @@ SELECT
     role,
     is_verified,
     created_at,
-    updated_at;
+    updated_at
 FROM users
 WHERE email = $1 LIMIT 1;
 
@@ -28,13 +29,12 @@ WHERE email = $1 LIMIT 1;
 SELECT
     id,
     email,
-    password_hash,
     full_name,
     grade,
     role,
     is_verified,
     created_at,
-    updated_at; 
+    updated_at
 FROM users
 WHERE id = $1 LIMIT 1;
 
@@ -42,13 +42,12 @@ WHERE id = $1 LIMIT 1;
 SELECT
     id,
     email,
-    password_hash,
     full_name,
     grade,
     role,
     is_verified,
     created_at,
-    updated_at; 
+    updated_at
 FROM users
 ORDER BY created_at DESC
 LIMIT $1 OFFSET $2;
@@ -62,7 +61,6 @@ WHERE id = $1
 RETURNING 
     id,
     email,
-    password_hash,
     full_name,
     grade,
     role,
@@ -79,7 +77,6 @@ WHERE id = $1
 RETURNING 
     id,
     email,
-    password_hash,
     full_name,
     grade,
     role,
