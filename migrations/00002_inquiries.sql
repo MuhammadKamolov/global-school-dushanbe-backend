@@ -8,7 +8,7 @@ CREATE TABLE inquiries(
     status VARCHAR(32) NOT NULL DEFAULT 'new' CHECK(status IN ('new', 'in_progress', 'completed', 'rejected')),
     admin_note TEXT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW() 
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE INDEX idx_inquiries_status_created_at ON inquiries (status, created_at DESC);

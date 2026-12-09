@@ -6,7 +6,7 @@ CREATE TABLE ielts_leaderboard(
     user_id BIGINT NULL REFERENCES users(id) ON DELETE SET NULL,
     student_name VARCHAR(255) NOT NULL,
     grade VARCHAR(32) NOT NULL,
-    exam_date VARCHAR(64) NOT NULL,
+    exam_date DATE NOT NULL,
     overall_score ielts_band NOT NULL,
     listening_score ielts_band NOT NULL,
     reading_score ielts_band NOT NULL,
@@ -15,7 +15,7 @@ CREATE TABLE ielts_leaderboard(
     is_winner BOOLEAN NOT NULL DEFAULT FALSE,
     is_published BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()    
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE INDEX idx_ielts_leaderboard ON ielts_leaderboard (exam_date, overall_score DESC, listening_score DESC, reading_score DESC) WHERE is_published = TRUE;

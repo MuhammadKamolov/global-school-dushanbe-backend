@@ -55,7 +55,6 @@ type ElectionVote struct {
 	CandidateID int64     `json:"candidate_id"`
 	UserID      int64     `json:"user_id"`
 	CreatedAt   time.Time `json:"created_at"`
-	UpdatedAt   time.Time `json:"updated_at"`
 }
 
 type IeltsLeaderboard struct {
@@ -63,7 +62,7 @@ type IeltsLeaderboard struct {
 	UserID         pgtype.Int8 `json:"user_id"`
 	StudentName    string      `json:"student_name"`
 	Grade          string      `json:"grade"`
-	ExamDate       string      `json:"exam_date"`
+	ExamDate       time.Time   `json:"exam_date"`
 	OverallScore   float64     `json:"overall_score"`
 	ListeningScore float64     `json:"listening_score"`
 	ReadingScore   float64     `json:"reading_score"`

@@ -1,7 +1,7 @@
 -- +goose Up
 CREATE TABLE users(
     id BIGSERIAL PRIMARY KEY,
-    email VARCHAR(255) UNIQUE NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL CHECK(email = LOWER(email)),
     password_hash VARCHAR(255) NOT NULL,
     full_name VARCHAR(255) NOT NULL,
     grade VARCHAR(32) NULL,
