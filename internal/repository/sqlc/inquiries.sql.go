@@ -155,12 +155,12 @@ func (q *Queries) ListInquiries(ctx context.Context, arg ListInquiriesParams) ([
 
 const updateInquiryStatus = `-- name: UpdateInquiryStatus :one
 UPDATE inquiries
-SET 
-    status = $2,
-    admin_note = $3,
+SET
+    status     = $1,
+    admin_note = COALESCE($2, admin_note),
     updated_at = NOW()
-WHERE id = $1
-RETURNING 
+WHERE id = $3
+RETURNING
     id,
     parent_name,
     phone,
@@ -173,13 +173,13 @@ RETURNING
 `
 
 type UpdateInquiryStatusParams struct {
-	ID        int64       `json:"id"`
 	Status    string      `json:"status"`
 	AdminNote pgtype.Text `json:"admin_note"`
+	ID        int64       `json:"id"`
 }
 
 func (q *Queries) UpdateInquiryStatus(ctx context.Context, arg UpdateInquiryStatusParams) (Inquiry, error) {
-	row := q.db.QueryRow(ctx, updateInquiryStatus, arg.ID, arg.Status, arg.AdminNote)
+	row := q.db.QueryRow(ctx, updateInquiryStatus, arg.Status, arg.AdminNote, arg.ID)
 	var i Inquiry
 	err := row.Scan(
 		&i.ID,
