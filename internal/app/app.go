@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"global/internal/config"
+	"global/internal/handler"
 	"global/pkg/logger"
 	"global/pkg/postgres"
 	"global/pkg/redis"
@@ -67,14 +68,9 @@ func Run() error {
 		}
 	}()
 
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
-	})
-
 	server := &http.Server{
 		Addr:         cfg.Server.Port,
-		Handler:      mux,
+		Handler:      handler.NewRouter(),
 		ReadTimeout:  cfg.Server.ReadTimeout,
 		WriteTimeout: cfg.Server.WriteTimeout,
 	}
