@@ -3,3 +3,4 @@
 bin/
 uploads/*
 !uploads/.gitkeep
+app.log
