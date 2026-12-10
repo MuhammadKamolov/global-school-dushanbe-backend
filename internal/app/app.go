@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"global/internal/config"
 	"global/pkg/logger"
@@ -12,6 +13,7 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 )
 
 func Run() error {
@@ -70,17 +72,42 @@ func Run() error {
 		w.WriteHeader(http.StatusOK)
 	})
 
-	server := http.Server{
+	server := &http.Server{
 		Addr:         cfg.Server.Port,
 		Handler:      mux,
 		ReadTimeout:  cfg.Server.ReadTimeout,
 		WriteTimeout: cfg.Server.WriteTimeout,
 	}
 
-	slog.Info("server started", "addr", server.Addr)
-	if err := server.ListenAndServe(); err != nil {
-		return fmt.Errorf("server error: %w", err)
+	return serve(ctx, server, cfg.Server.ShutdownTimeout)
+}
+
+func serve(ctx context.Context, server *http.Server, shutdownTimeout time.Duration) error {
+	serverErrors := make(chan error, 1)
+
+	go func() {
+		slog.Info("server starting", "addr", server.Addr)
+		if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			serverErrors <- fmt.Errorf("server error: %w", err)
+		}
+	}()
+
+	select {
+	case err := <-serverErrors:
+		return err
+	case <-ctx.Done():
 	}
+
+	slog.Info("shutting down")
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), shutdownTimeout)
+	defer cancel()
+
+	if shutDownErr := server.Shutdown(shutdownCtx); shutDownErr != nil {
+		closeErr := server.Close()
+		return fmt.Errorf("could not stop server gracefully: %w", errors.Join(shutDownErr, closeErr))
+	}
+
+	slog.Info("server stopped gracefully")
 
 	return nil
 }
