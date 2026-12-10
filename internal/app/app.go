@@ -8,6 +8,7 @@ import (
 	"global/pkg/postgres"
 	"global/pkg/redis"
 	"log/slog"
+	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
@@ -63,6 +64,23 @@ func Run() error {
 			slog.Error("failed to close redis", "error", err)
 		}
 	}()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	})
+
+	server := http.Server{
+		Addr:         cfg.Server.Port,
+		Handler:      mux,
+		ReadTimeout:  cfg.Server.ReadTimeout,
+		WriteTimeout: cfg.Server.WriteTimeout,
+	}
+
+	slog.Info("server started", "addr", server.Addr)
+	if err := server.ListenAndServe(); err != nil {
+		return fmt.Errorf("server error: %w", err)
+	}
 
 	return nil
 }
