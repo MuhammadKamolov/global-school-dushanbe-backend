@@ -12,3 +12,10 @@ type Inquiry struct {
 	AdminNote  string
 	CreatedAt  time.Time
 }
+
+type CreateInquiryInput struct {
+	ParentName string
+	Phone      string
+	ChildGrade string
+	Source     string
+}
