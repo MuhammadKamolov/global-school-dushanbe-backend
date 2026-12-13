@@ -19,3 +19,5 @@ type CreateInquiryInput struct {
 	ChildGrade string
 	Source     string
 }
+
+const InquirySourceWebsite = "website"
