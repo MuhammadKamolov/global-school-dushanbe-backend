@@ -48,10 +48,19 @@ func normalize(in models.CreateInquiryInput) models.CreateInquiryInput {
 		source = models.InquirySourceWebsite
 	}
 
+	replacer := strings.NewReplacer(
+		" ", "",
+		"(", "",
+		")", "",
+		"-", "",
+	)
+
+	cleanedPhone := replacer.Replace(phone)
+
 	return models.CreateInquiryInput{
 		ParentName: parentName,
 		ChildGrade: childGrade,
-		Phone:      phone,
+		Phone:      cleanedPhone,
 		Source:     source,
 	}
 }

@@ -77,7 +77,7 @@ func Run() error {
 
 	server := &http.Server{
 		Addr:         cfg.Server.Port,
-		Handler:      handler.NewRouter(services),
+		Handler:      handler.NewRouter(services, cfg.CORS.AllowedOrigins),
 		ReadTimeout:  cfg.Server.ReadTimeout,
 		WriteTimeout: cfg.Server.WriteTimeout,
 	}
