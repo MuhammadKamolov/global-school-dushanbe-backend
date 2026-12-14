@@ -12,6 +12,7 @@ import (
 	"global/pkg/logger"
 	"global/pkg/postgres"
 	"global/pkg/redis"
+	"global/pkg/telegram"
 	"log/slog"
 	"net/http"
 	"os"
@@ -71,9 +72,11 @@ func Run() error {
 		}
 	}()
 
+	tg := telegram.New(cfg.Telegram.BotToken, cfg.Telegram.ChatID)
+
 	q := sqlc.New(pool)
 	repos := repository.New(q)
-	services := service.New(repos)
+	services := service.New(repos, tg)
 
 	server := &http.Server{
 		Addr:         cfg.Server.Port,

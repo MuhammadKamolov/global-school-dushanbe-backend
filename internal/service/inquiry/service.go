@@ -4,19 +4,29 @@ import (
 	"context"
 	"fmt"
 	"global/internal/models"
+	"log/slog"
 	"strings"
+	"time"
 )
 
 type Service struct {
-	repo repository
+	repo     repository
+	notifier notifier
 }
 
-func New(repo repository) *Service {
-	return &Service{repo: repo}
+func New(repo repository, notifier notifier) *Service {
+	return &Service{
+		repo:     repo,
+		notifier: notifier,
+	}
 }
 
 type repository interface {
 	Create(ctx context.Context, in models.CreateInquiryInput) (*models.Inquiry, error)
+}
+
+type notifier interface {
+	SendMessage(ctx context.Context, text string) error
 }
 
 func (s *Service) Create(ctx context.Context, in models.CreateInquiryInput) (*models.Inquiry, error) {
@@ -35,7 +45,22 @@ func (s *Service) Create(ctx context.Context, in models.CreateInquiryInput) (*mo
 		return nil, err
 	}
 
+	go s.notify(inquiry)
+
 	return inquiry, nil
+}
+
+func (s *Service) notify(inq *models.Inquiry) {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	text := formatMessage(inq)
+
+	if err := s.notifier.SendMessage(ctx, text); err != nil {
+		slog.Error("notify new inquiry", "error", err, "inquiry_id", inq.ID)
+		return
+	}
+
 }
 
 func normalize(in models.CreateInquiryInput) models.CreateInquiryInput {
@@ -63,4 +88,14 @@ func normalize(in models.CreateInquiryInput) models.CreateInquiryInput {
 		Phone:      cleanedPhone,
 		Source:     source,
 	}
+}
+
+func formatMessage(inq *models.Inquiry) string {
+	grade := inq.ChildGrade
+	if grade == "" {
+		grade = "не указан"
+	}
+
+	return fmt.Sprintf("Новая заявка #%d\n\nИмя: %s\nТелефон: %s\nКласс: %s",
+		inq.ID, inq.ParentName, inq.Phone, grade)
 }

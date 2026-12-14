@@ -12,6 +12,12 @@ type fakeRepo struct {
 	got models.CreateInquiryInput
 }
 
+type fakeNotifier struct{}
+
+func (fakeNotifier) SendMessage(ctx context.Context, text string) error {
+	return nil
+}
+
 func (f *fakeRepo) Create(ctx context.Context, in models.CreateInquiryInput) (*models.Inquiry, error) {
 	f.got = in
 	return &models.Inquiry{ID: 1}, nil
@@ -19,7 +25,7 @@ func (f *fakeRepo) Create(ctx context.Context, in models.CreateInquiryInput) (*m
 
 func TestCreate_DefaultSource(t *testing.T) {
 	repo := &fakeRepo{}
-	svc := New(repo)
+	svc := New(repo, fakeNotifier{})
 
 	_, err := svc.Create(context.Background(), models.CreateInquiryInput{
 		ParentName: "  Ali  ",
