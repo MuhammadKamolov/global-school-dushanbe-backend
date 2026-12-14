@@ -2,6 +2,8 @@ package response
 
 import (
 	"encoding/json"
+	"errors"
+	"global/internal/models"
 	"log/slog"
 	"net/http"
 )
@@ -35,4 +37,14 @@ func JSON(w http.ResponseWriter, status int, data any) {
 
 func Error(w http.ResponseWriter, status int, message string) {
 	write(w, status, errorBody{Error: message})
+}
+
+func ServiceError(w http.ResponseWriter, err error) {
+	switch {
+	case errors.Is(err, models.ErrInvalidInput):
+		Error(w, http.StatusBadRequest, err.Error())
+	default:
+		slog.Error("unexpected service error", "error", err)
+		Error(w, http.StatusInternalServerError, "internal server error")
+	}
 }

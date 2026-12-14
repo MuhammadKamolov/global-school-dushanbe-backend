@@ -6,6 +6,9 @@ import (
 	"fmt"
 	"global/internal/config"
 	"global/internal/handler"
+	"global/internal/repository"
+	"global/internal/repository/sqlc"
+	"global/internal/service"
 	"global/pkg/logger"
 	"global/pkg/postgres"
 	"global/pkg/redis"
@@ -68,9 +71,13 @@ func Run() error {
 		}
 	}()
 
+	q := sqlc.New(pool)
+	repos := repository.New(q)
+	services := service.New(repos)
+
 	server := &http.Server{
 		Addr:         cfg.Server.Port,
-		Handler:      handler.NewRouter(),
+		Handler:      handler.NewRouter(services),
 		ReadTimeout:  cfg.Server.ReadTimeout,
 		WriteTimeout: cfg.Server.WriteTimeout,
 	}
