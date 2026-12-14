@@ -5,17 +5,23 @@ import (
 	v1 "global/internal/handler/v1"
 	"global/internal/service"
 	"net/http"
+
+	"github.com/go-chi/chi/v5"
 )
 
 func NewRouter(services *service.Services) http.Handler {
 	h := v1.New(services)
+	r := chi.NewRouter()
 
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
+	r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
 		response.JSON(w, http.StatusOK, map[string]string{"status": "ok"})
 	})
 
-	mux.HandleFunc("POST /api/v1/inquiries", h.CreateInquiry)
+	r.Route("/api/v1", func(r chi.Router) {
+		r.Route("/inquiries", func(r chi.Router) {
+			r.Post("/", h.CreateInquiry)
+		})
+	})
 
-	return mux
+	return r
 }
