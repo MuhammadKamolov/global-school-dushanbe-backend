@@ -6,10 +6,12 @@ import (
 	v1 "global/internal/handler/v1"
 	"global/internal/service"
 	"net/http"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 	chimw "github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/cors"
+	"github.com/go-chi/httprate"
 )
 
 func NewRouter(services *service.Services, allowedOrigins []string) http.Handler {
@@ -33,9 +35,18 @@ func NewRouter(services *service.Services, allowedOrigins []string) http.Handler
 
 	r.Route("/api/v1", func(r chi.Router) {
 		r.Route("/inquiries", func(r chi.Router) {
-			r.Post("/", h.CreateInquiry)
+			r.With(inquiryLimiter()).Post("/", h.CreateInquiry)
 		})
 	})
 
 	return r
+}
+
+func inquiryLimiter() func(http.Handler) http.Handler {
+	return httprate.Limit(5, time.Minute,
+		httprate.WithKeyFuncs(httprate.KeyByIP),
+		httprate.WithLimitHandler(func(w http.ResponseWriter, r *http.Request) {
+			response.Error(w, http.StatusTooManyRequests, "too many requests")
+		}),
+	)
 }
