@@ -44,6 +44,13 @@ var allowedRegions = map[string]bool{
 	"MD": true,
 }
 
+var gradeLabels = map[string]string{
+	"kindergarten": "Детский сад",
+	"primary":      "Начальная школа",
+	"middle":       "Средняя школа",
+	"high":         "Старшая школа",
+}
+
 func (s *Service) Create(ctx context.Context, in models.CreateInquiryInput) (*models.Inquiry, error) {
 	normalized := normalize(in)
 
@@ -61,6 +68,12 @@ func (s *Service) Create(ctx context.Context, in models.CreateInquiryInput) (*mo
 	}
 
 	normalized.Phone = validatedPhone
+
+	if normalized.ChildGrade != "" {
+		if _, ok := gradeLabels[normalized.ChildGrade]; !ok {
+			return nil, fmt.Errorf("%w: unknown child grade", models.ErrInvalidInput)
+		}
+	}
 
 	inquiry, err := s.repo.Create(ctx, normalized)
 	if err != nil {
@@ -107,6 +120,8 @@ func formatMessage(inq *models.Inquiry) string {
 	grade := inq.ChildGrade
 	if grade == "" {
 		grade = "не указан"
+	} else {
+		grade = gradeLabels[grade]
 	}
 
 	return fmt.Sprintf("Новая заявка #%d\n\nИмя: %s\nТелефон: %s\nКласс: %s",
