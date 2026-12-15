@@ -7,6 +7,8 @@ import (
 	"log/slog"
 	"strings"
 	"time"
+
+	"github.com/nyaruka/phonenumbers"
 )
 
 type Service struct {
@@ -29,6 +31,19 @@ type notifier interface {
 	SendMessage(ctx context.Context, text string) error
 }
 
+var allowedRegions = map[string]bool{
+	"TJ": true,
+	"RU": true,
+	"KZ": true,
+	"UZ": true,
+	"KG": true,
+	"TM": true,
+	"AZ": true,
+	"AM": true,
+	"BY": true,
+	"MD": true,
+}
+
 func (s *Service) Create(ctx context.Context, in models.CreateInquiryInput) (*models.Inquiry, error) {
 	normalized := normalize(in)
 
@@ -39,6 +54,13 @@ func (s *Service) Create(ctx context.Context, in models.CreateInquiryInput) (*mo
 	if normalized.Phone == "" {
 		return nil, fmt.Errorf("%w: phone number is required", models.ErrInvalidInput)
 	}
+
+	validatedPhone, err := validatePhone(normalized.Phone)
+	if err != nil {
+		return nil, err
+	}
+
+	normalized.Phone = validatedPhone
 
 	inquiry, err := s.repo.Create(ctx, normalized)
 	if err != nil {
@@ -73,19 +95,10 @@ func normalize(in models.CreateInquiryInput) models.CreateInquiryInput {
 		source = models.InquirySourceWebsite
 	}
 
-	replacer := strings.NewReplacer(
-		" ", "",
-		"(", "",
-		")", "",
-		"-", "",
-	)
-
-	cleanedPhone := replacer.Replace(phone)
-
 	return models.CreateInquiryInput{
 		ParentName: parentName,
 		ChildGrade: childGrade,
-		Phone:      cleanedPhone,
+		Phone:      phone,
 		Source:     source,
 	}
 }
@@ -98,4 +111,23 @@ func formatMessage(inq *models.Inquiry) string {
 
 	return fmt.Sprintf("Новая заявка #%d\n\nИмя: %s\nТелефон: %s\nКласс: %s",
 		inq.ID, inq.ParentName, inq.Phone, grade)
+}
+
+func validatePhone(raw string) (string, error) {
+	num, err := phonenumbers.Parse(raw, "TJ")
+	if err != nil {
+		return "", models.ErrInvalidPhone
+	}
+
+	if !phonenumbers.IsValidNumber(num) {
+		return "", models.ErrInvalidPhone
+	}
+
+	region := phonenumbers.GetRegionCodeForNumber(num)
+
+	if !allowedRegions[region] {
+		return "", models.ErrUnsupportedRegion
+	}
+
+	return phonenumbers.Format(num, phonenumbers.E164), nil
 }

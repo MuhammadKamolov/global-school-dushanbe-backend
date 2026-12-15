@@ -41,7 +41,21 @@ func Error(w http.ResponseWriter, status int, message string) {
 
 func ServiceError(w http.ResponseWriter, err error) {
 	switch {
+	case errors.Is(err, models.ErrEmailTaken):
+		Error(w, http.StatusConflict, err.Error())
+	case errors.Is(err, models.ErrNotFound):
+		Error(w, http.StatusNotFound, err.Error())
+	case errors.Is(err, models.ErrInvalidCredentials):
+		Error(w, http.StatusUnauthorized, err.Error())
 	case errors.Is(err, models.ErrInvalidInput):
+		Error(w, http.StatusBadRequest, err.Error())
+	case errors.Is(err, models.ErrInvalidToken):
+		Error(w, http.StatusUnauthorized, err.Error())
+	case errors.Is(err, models.ErrForbidden):
+		Error(w, http.StatusForbidden, err.Error())
+	case errors.Is(err, models.ErrInvalidPhone):
+		Error(w, http.StatusBadRequest, err.Error())
+	case errors.Is(err, models.ErrUnsupportedRegion):
 		Error(w, http.StatusBadRequest, err.Error())
 	default:
 		slog.Error("unexpected service error", "error", err)
