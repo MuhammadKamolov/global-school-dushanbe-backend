@@ -17,7 +17,7 @@ type Config struct {
 	App      App
 	Server   ServerConfig
 	DB       DBConfig
-	JWT      JWTConfig
+	Session  SessionConfig
 	Redis    RedisConfig
 	Telegram TelegramConfig
 	Storage  StorageConfig
@@ -46,10 +46,8 @@ type DBConfig struct {
 	SSLMode  string `env:"DB_SSLMODE" envDefault:"disable"`
 }
 
-type JWTConfig struct {
-	Secret     string        `env:"JWT_SECRET,required"`
-	AccessTTL  time.Duration `env:"JWT_ACCESS_TTL" envDefault:"15m"`
-	RefreshTTL time.Duration `env:"JWT_REFRESH_TTL" envDefault:"720h"`
+type SessionConfig struct {
+	TTL time.Duration `env:"SESSION_TTL" envDefault:"12h"`
 }
 
 type RedisConfig struct {
@@ -93,18 +91,8 @@ func Load() (*Config, error) {
 func (c *Config) validate() error {
 	var errs []error
 
-	if len(c.JWT.Secret) < 32 {
-		errs = append(errs, errors.New("JWT_SECRET must be at least 32 characters"))
-	}
-
-	if c.JWT.AccessTTL <= 0 || c.JWT.RefreshTTL <= 0 {
-		errs = append(errs, fmt.Errorf("JWT_ACCESS_TTL (%s) and JWT_REFRESH_TTL (%s) must be greater than 0",
-			c.JWT.AccessTTL, c.JWT.RefreshTTL))
-	}
-
-	if c.JWT.AccessTTL >= c.JWT.RefreshTTL {
-		errs = append(errs, fmt.Errorf("JWT_ACCESS_TTL (%s) must be less than JWT_REFRESH_TTL (%s)",
-			c.JWT.AccessTTL, c.JWT.RefreshTTL))
+	if c.Session.TTL <= 0 {
+		errs = append(errs, fmt.Errorf("SESSION_TTL (%s) must be greater than 0", c.Session.TTL))
 	}
 
 	allowedEnvs := []string{"local", "dev", "prod"}

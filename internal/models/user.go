@@ -24,13 +24,3 @@ type LoginInput struct {
 	Email    string
 	Password string
 }
-
-type TokenPair struct {
-	AccessToken  string
-	RefreshToken string
-}
-
-type TokenClaims struct {
-	UserID int64
-	Role   string
-}
