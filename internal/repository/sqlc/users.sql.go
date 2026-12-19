@@ -13,8 +13,8 @@ import (
 )
 
 const createUser = `-- name: CreateUser :one
-INSERT INTO users(email, password_hash, full_name, grade)
-VALUES ($1, $2, $3, $4)
+INSERT INTO users(email, password_hash, full_name, grade, role)
+VALUES ($1, $2, $3, $4, $5)
 RETURNING
     id,
     email,
@@ -31,6 +31,7 @@ type CreateUserParams struct {
 	PasswordHash string      `json:"password_hash"`
 	FullName     string      `json:"full_name"`
 	Grade        pgtype.Text `json:"grade"`
+	Role         string      `json:"role"`
 }
 
 type CreateUserRow struct {
@@ -50,6 +51,7 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (CreateU
 		arg.PasswordHash,
 		arg.FullName,
 		arg.Grade,
+		arg.Role,
 	)
 	var i CreateUserRow
 	err := row.Scan(

@@ -8,7 +8,11 @@ import (
 	"global/internal/repository/sqlc"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgtype"
 )
+
+const uniqueViolation = "23505"
 
 type Repository struct {
 	q *sqlc.Queries
@@ -50,6 +54,35 @@ func (r *Repository) GetByID(ctx context.Context, id int64) (*models.User, error
 			return nil, models.ErrNotFound
 		}
 		return nil, fmt.Errorf("get user by id: %w", err)
+	}
+
+	return &models.User{
+		ID:         row.ID,
+		Email:      row.Email,
+		FullName:   row.FullName,
+		Grade:      row.Grade.String,
+		Role:       row.Role,
+		IsVerified: row.IsVerified,
+		CreatedAt:  row.CreatedAt,
+	}, nil
+}
+
+func (r *Repository) Create(ctx context.Context, in models.CreateUserInput) (*models.User, error) {
+	args := sqlc.CreateUserParams{
+		Email:        in.Email,
+		PasswordHash: in.PasswordHash,
+		FullName:     in.FullName,
+		Grade:        pgtype.Text{String: in.Grade, Valid: in.Grade != ""},
+		Role:         in.Role,
+	}
+
+	row, err := r.q.CreateUser(ctx, args)
+	if err != nil {
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == uniqueViolation {
+			return nil, models.ErrEmailTaken
+		}
+		return nil, fmt.Errorf("create user: %w", err)
 	}
 
 	return &models.User{

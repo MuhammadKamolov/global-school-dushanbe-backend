@@ -1,6 +1,6 @@
 -- name: CreateUser :one
-INSERT INTO users(email, password_hash, full_name, grade)
-VALUES ($1, $2, $3, $4)
+INSERT INTO users(email, password_hash, full_name, grade, role)
+VALUES ($1, $2, $3, $4, $5)
 RETURNING
     id,
     email,

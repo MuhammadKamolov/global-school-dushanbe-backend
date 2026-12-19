@@ -13,6 +13,14 @@ type User struct {
 	CreatedAt    time.Time
 }
 
+type CreateUserInput struct {
+	Email        string
+	PasswordHash string
+	FullName     string
+	Grade        string
+	Role         string
+}
+
 type RegisterInput struct {
 	Email    string
 	Password string
