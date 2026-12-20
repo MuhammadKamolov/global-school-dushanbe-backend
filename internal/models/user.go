@@ -21,6 +21,12 @@ type CreateUserInput struct {
 	Role         string
 }
 
+type CreateAdminInput struct {
+	Email    string
+	Password string
+	FullName string
+}
+
 type RegisterInput struct {
 	Email    string
 	Password string
