@@ -75,7 +75,7 @@ func Run() error {
 	tg := telegram.New(cfg.Telegram.BotToken, cfg.Telegram.ChatID)
 
 	q := sqlc.New(pool)
-	repos := repository.New(q)
+	repos := repository.New(q, redisClient, cfg.Session.TTL)
 	services := service.New(repos, tg)
 
 	server := &http.Server{
