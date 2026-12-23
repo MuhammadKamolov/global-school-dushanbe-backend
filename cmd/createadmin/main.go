@@ -62,7 +62,7 @@ func run() error {
 
 	q := sqlc.New(pool)
 	userRepo := user.New(q)
-	svc := auth.New(userRepo)
+	svc := auth.New(userRepo, nil)
 
 	admin, err := svc.CreateAdmin(ctx, models.CreateAdminInput{
 		Email:    *email,

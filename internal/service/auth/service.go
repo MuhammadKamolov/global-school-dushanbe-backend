@@ -2,6 +2,7 @@ package auth
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"global/internal/models"
 	"net/mail"
@@ -14,18 +15,27 @@ const roleAdmin = "admin"
 
 type userRepository interface {
 	Create(ctx context.Context, in models.CreateUserInput) (*models.User, error)
+	GetByEmail(ctx context.Context, email string) (*models.User, error)
+}
+
+type sessionStore interface {
+	Create(ctx context.Context, userID int64) (string, error)
 }
 
 type Service struct {
-	users userRepository
+	users    userRepository
+	sessions sessionStore
 }
 
-func New(users userRepository) *Service {
-	return &Service{users: users}
+func New(users userRepository, sessions sessionStore) *Service {
+	return &Service{
+		users:    users,
+		sessions: sessions,
+	}
 }
 
 func (s *Service) CreateAdmin(ctx context.Context, in models.CreateAdminInput) (*models.User, error) {
-	cleanedEmail := strings.ToLower(strings.TrimSpace(in.Email))
+	cleanedEmail := normalizeEmail(in.Email)
 	cleanedFullName := strings.TrimSpace(in.FullName)
 
 	addr, err := mail.ParseAddress(cleanedEmail)
@@ -59,4 +69,34 @@ func (s *Service) CreateAdmin(ctx context.Context, in models.CreateAdminInput) (
 	}
 
 	return user, nil
+}
+
+func (s *Service) Login(ctx context.Context, in models.LoginInput) (string, error) {
+	cleanedEmail := normalizeEmail(in.Email)
+
+	user, err := s.users.GetByEmail(ctx, cleanedEmail)
+	if err != nil {
+		if errors.Is(err, models.ErrNotFound) {
+			return "", models.ErrInvalidCredentials
+		}
+		return "", fmt.Errorf("login: %w", err)
+	}
+
+	if err := checkPassword(user.PasswordHash, in.Password); err != nil {
+		if errors.Is(err, models.ErrInvalidCredentials) {
+			return "", models.ErrInvalidCredentials
+		}
+		return "", fmt.Errorf("login: check password: %w", err)
+	}
+
+	token, err := s.sessions.Create(ctx, user.ID)
+	if err != nil {
+		return "", fmt.Errorf("login: %w", err)
+	}
+
+	return token, nil
+}
+
+func normalizeEmail(email string) string {
+	return strings.ToLower(strings.TrimSpace(email))
 }
